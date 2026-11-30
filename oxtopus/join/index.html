@@ -157,10 +157,17 @@
 
   <script>
     (async function () {
-      const params = new URLSearchParams(window.location.search);
-      const token = (params.get("d") || "").trim();
-      const basePlayUrl = "https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus";
+      const rawSearch = window.location.search.startsWith("?") ? window.location.search.slice(1) : "";
+      const params = new URLSearchParams(rawSearch);
+      let token = (params.get("d") || "").trim();
+      if (!token && rawSearch) {
+        const firstPart = rawSearch.split("&")[0];
+        if (firstPart && !firstPart.includes("=")) {
+          token = firstPart.trim();
+        }
+      }
 
+      const basePlayUrl = "https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus";
       const openBtn = document.getElementById("open-btn");
       const playBtn = document.getElementById("play-btn");
       const headline = document.getElementById("headline");
@@ -183,51 +190,114 @@
       openBtn.href = intentUrl;
       playBtn.href = playStoreUrl;
 
+      function showTripPreview(tripName, sharedByName, memberCount, currencyCode) {
+        if (!tripName) return;
+        headline.textContent = "Join \"" + tripName + "\" on Oxtopus";
+        subtitle.textContent = sharedByName
+          ? "Invited by " + sharedByName + " · Tap below to open or install Oxtopus and join right away."
+          : "Tap below to open or install Oxtopus and join right away.";
+        tripBox.classList.remove("hidden");
+        tripMeta.textContent = memberCount + (memberCount === 1 ? " person" : " people") + " · " + currencyCode;
+      }
+
       try {
-        if (typeof DecompressionStream === "undefined") return;
         let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4 !== 0) b64 += "=";
         const rawBinary = atob(b64);
         const bytes = new Uint8Array(rawBinary.length);
         for (let i = 0; i < rawBinary.length; i++) bytes[i] = rawBinary.charCodeAt(i);
 
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
-        const decompressed = new Uint8Array(await new Response(stream).arrayBuffer());
-        const view = new DataView(decompressed.buffer);
-        let offset = 0;
-
-        const magic = view.getInt32(offset, false);
-        offset += 4;
-        if (magic !== 0x534D4731) return;
-
-        const version = view.getUint8(offset);
-        offset += 1;
-        if (version !== 1 && version !== 2) return;
-
         const decoder = new TextDecoder("utf-8");
-        function readUTF() {
-          const len = view.getUint16(offset, false);
-          offset += 2;
-          const str = decoder.decode(decompressed.subarray(offset, offset + len));
-          offset += len;
-          return str;
-        }
+        const frame = bytes[0];
 
-        readUTF(); // shareToken
-        const tripName = readUTF();
-        readUTF(); // iconKey
-        readUTF(); // colorKey
-        const currencyCode = readUTF();
-        const sharedByName = readUTF();
-        const memberCount = view.getInt32(offset, false);
+        if (frame === 0x83 || frame === 0xC3) {
+          let v3Bytes = bytes.subarray(1);
+          if (frame === 0xC3) {
+            if (typeof DecompressionStream === "undefined") return;
+            const stream = new Blob([v3Bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+            v3Bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+          }
+          let pos = 0;
+          function readVarUInt() {
+            let res = 0;
+            let shift = 0;
+            while (shift < 35) {
+              const b = v3Bytes[pos++];
+              res |= (b & 0x7f) << shift;
+              if ((b & 0x80) === 0) return res >>> 0;
+              shift += 7;
+            }
+            throw new Error("varint overflow");
+          }
+          function readUtf() {
+            const len = readVarUInt();
+            const s = decoder.decode(v3Bytes.subarray(pos, pos + len));
+            pos += len;
+            return s;
+          }
+          function skipId(mode, compactLen) {
+            if (mode === 0) pos += compactLen;
+            else if (mode === 1) pos += 16;
+            else pos += readVarUInt();
+          }
 
-        if (tripName) {
-          headline.textContent = "Join \"" + tripName + "\" on Oxtopus";
-          subtitle.textContent = sharedByName
-            ? "Invited by " + sharedByName + " · Tap below to open or install Oxtopus and join right away."
-            : "Tap below to open or install Oxtopus and join right away.";
-          tripBox.classList.remove("hidden");
-          tripMeta.textContent = memberCount + (memberCount === 1 ? " person" : " people") + " · " + currencyCode;
+          const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY"];
+          const flags = v3Bytes[pos++];
+          const currencyIdx = flags & 0x07;
+          const isDefaultStyle = ((flags >> 4) & 1) === 1;
+          const sharedByIsFirst = ((flags >> 5) & 1) === 1;
+          const shareTokenMode = (flags >> 6) & 0x03;
+
+          skipId(shareTokenMode, 10);
+          const tripName = readUtf();
+          const currencyCode = currencyIdx === 7 ? readUtf() : (CURRENCIES[currencyIdx] || "EUR");
+          if (!isDefaultStyle) {
+            readUtf();
+            readUtf();
+          }
+          const memberCount = readVarUInt();
+          const memberNames = [];
+          for (let i = 0; i < memberCount; i++) {
+            const mh = v3Bytes[pos++];
+            const syncMode = mh & 0x03;
+            const colorIdx = (mh >> 2) & 0x07;
+            skipId(syncMode, 8);
+            if (colorIdx === 7) readUtf();
+            memberNames.push(readUtf());
+          }
+          let sharedByName = memberNames[0] || "";
+          if (!sharedByIsFirst) {
+            const idx = readVarUInt();
+            sharedByName = idx < memberCount ? (memberNames[idx] || "") : readUtf();
+          }
+          showTripPreview(tripName, sharedByName, memberCount, currencyCode);
+        } else {
+          if (typeof DecompressionStream === "undefined") return;
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+          const decompressed = new Uint8Array(await new Response(stream).arrayBuffer());
+          const view = new DataView(decompressed.buffer);
+          let offset = 0;
+          const magic = view.getInt32(offset, false);
+          offset += 4;
+          if (magic !== 0x534D4731) return;
+          const version = view.getUint8(offset);
+          offset += 1;
+          if (version !== 1 && version !== 2) return;
+          function readUTF() {
+            const len = view.getUint16(offset, false);
+            offset += 2;
+            const str = decoder.decode(decompressed.subarray(offset, offset + len));
+            offset += len;
+            return str;
+          }
+          readUTF();
+          const tripName = readUTF();
+          readUTF();
+          readUTF();
+          const currencyCode = readUTF();
+          const sharedByName = readUTF();
+          const memberCount = view.getInt32(offset, false);
+          showTripPreview(tripName, sharedByName, memberCount, currencyCode);
         }
       } catch (_) {
         // Fallback to generic invite copy if browser cannot decode payload
