@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join Trip — Oxtopus</title>
+  <meta name="description" content="Open your Oxtopus trip invite or install Oxtopus from Google Play to join automatically.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0B0D10;
+      --card: #141820;
+      --card-border: #232936;
+      --mint-bg: #11241E;
+      --mint-border: #1F4A3C;
+      --mint-accent: #45D09E;
+      --ink: #FFFFFF;
+      --muted: #9AA5B5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #1C7C5D;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mint-accent);
+      margin: 0 0 6px;
+    }
+    h1 {
+      font-size: 1.6rem;
+      line-height: 1.25;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0 0 20px;
+    }
+    .trip-box {
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+    .trip-meta {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #D7F5EA;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 14px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--mint-accent);
+      color: #082018;
+      margin-bottom: 10px;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--card-border);
+    }
+    .helper {
+      margin: 18px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 108 108" fill="none">
+          <path fill="#D9F7EA" fill-rule="evenodd" clip-rule="evenodd"
+            d="M35,48.5A19,19 0 0,1 73,48.5C73,57 66.5,62 54,62C41.5,62 35,57 35,48.5ZM47.1,43.5A2.3,2.3 0 0,1 49.4,45.8V49.4A2.3,2.3 0 0,1 47.1,51.7A2.3,2.3 0 0,1 44.8,49.4V45.8A2.3,2.3 0 0,1 47.1,43.5ZM60.9,43.5A2.3,2.3 0 0,1 63.2,45.8V49.4A2.3,2.3 0 0,1 60.9,51.7A2.3,2.3 0 0,1 58.6,49.4V45.8A2.3,2.3 0 0,1 60.9,43.5Z"/>
+          <path d="M40,57.5C32,59.5 27,65.5 29.5,72C31,75.8 36,75.5 37.5,72" stroke="#D9F7EA" stroke-width="6" stroke-linecap="round"/>
+          <path d="M48.5,60.5C47.5,68 46.5,74.5 44.5,78.5" stroke="#D9F7EA" stroke-width="6" stroke-linecap="round"/>
+          <path d="M59.5,60.5C60.5,68 61.5,74.5 63.5,78.5" stroke="#D9F7EA" stroke-width="6" stroke-linecap="round"/>
+          <path d="M68,57.5C76,59.5 81,65.5 78.5,72C77,75.8 72,75.5 70.5,72" stroke="#D9F7EA" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="brand-name">Oxtopus</span>
+    </div>
+
+    <p class="eyebrow">No login required</p>
+    <h1 id="headline">Join this trip on Oxtopus</h1>
+    <p id="subtitle" class="subtitle">Split shared trip expenses with friends — no sign-up or account needed.</p>
+
+    <div id="trip-box" class="trip-box hidden">
+      <p id="trip-meta" class="trip-meta"></p>
+    </div>
+
+    <a id="open-btn" class="btn btn-primary" href="https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus">
+      Open or Install Oxtopus
+    </a>
+    <a id="play-btn" class="btn btn-secondary" href="https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus">
+      Install from Google Play
+    </a>
+
+    <p class="helper">
+      If Oxtopus isn't installed yet, installing from Google Play via the button above will open this trip automatically.
+    </p>
+  </main>
+
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const token = (params.get("d") || "").trim();
+      const basePlayUrl = "https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus";
+
+      const openBtn = document.getElementById("open-btn");
+      const playBtn = document.getElementById("play-btn");
+      const headline = document.getElementById("headline");
+      const subtitle = document.getElementById("subtitle");
+      const tripBox = document.getElementById("trip-box");
+      const tripMeta = document.getElementById("trip-meta");
+
+      if (!token) {
+        openBtn.textContent = "Get Oxtopus on Google Play";
+        playBtn.classList.add("hidden");
+        return;
+      }
+
+      const playStoreUrl = basePlayUrl + "&referrer=" + encodeURIComponent("d=" + token);
+      const intentUrl =
+        "intent://join?d=" + token +
+        "#Intent;scheme=oxtopus;package=dev.lofrancolabs.oxtopus;" +
+        "S.browser_fallback_url=" + encodeURIComponent(playStoreUrl) + ";end";
+
+      openBtn.href = intentUrl;
+      playBtn.href = playStoreUrl;
+
+      try {
+        if (typeof DecompressionStream === "undefined") return;
+        let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4 !== 0) b64 += "=";
+        const rawBinary = atob(b64);
+        const bytes = new Uint8Array(rawBinary.length);
+        for (let i = 0; i < rawBinary.length; i++) bytes[i] = rawBinary.charCodeAt(i);
+
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+        const decompressed = new Uint8Array(await new Response(stream).arrayBuffer());
+        const view = new DataView(decompressed.buffer);
+        let offset = 0;
+
+        const magic = view.getInt32(offset, false);
+        offset += 4;
+        if (magic !== 0x534D4731) return;
+
+        const version = view.getUint8(offset);
+        offset += 1;
+        if (version !== 1 && version !== 2) return;
+
+        const decoder = new TextDecoder("utf-8");
+        function readUTF() {
+          const len = view.getUint16(offset, false);
+          offset += 2;
+          const str = decoder.decode(decompressed.subarray(offset, offset + len));
+          offset += len;
+          return str;
+        }
+
+        readUTF(); // shareToken
+        const tripName = readUTF();
+        readUTF(); // iconKey
+        readUTF(); // colorKey
+        const currencyCode = readUTF();
+        const sharedByName = readUTF();
+        const memberCount = view.getInt32(offset, false);
+
+        if (tripName) {
+          headline.textContent = "Join \"" + tripName + "\" on Oxtopus";
+          subtitle.textContent = sharedByName
+            ? "Invited by " + sharedByName + " · Tap below to open or install Oxtopus and join right away."
+            : "Tap below to open or install Oxtopus and join right away.";
+          tripBox.classList.remove("hidden");
+          tripMeta.textContent = memberCount + (memberCount === 1 ? " person" : " people") + " · " + currencyCode;
+        }
+      } catch (_) {
+        // Fallback to generic invite copy if browser cannot decode payload
+      }
+    })();
+  </script>
+</body>
+</html>
