@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy – Lofranco Labs</title>
-  <meta name="description" content="Privacy Policy for Lofranco Labs offline-first apps including Drift, Ogma, WordForge, and Piano Piano.">
+  <meta name="description" content="Privacy Policy for Lofranco Labs apps including Drift, Ogma, WordForge, Piano Piano, and Oxtopus.">
   <link rel="canonical" href="https://lofrancolabs.dev/privacy.html">
   <style>
     :root { color-scheme: dark; }
@@ -29,15 +29,24 @@
   <main>
     <nav class="header"><a href="./">← Back to Lofranco Labs</a></nav>
     <h1>Privacy Policy</h1>
-    <p class="muted">Last updated: November 22, 2026</p>
+    <p class="muted">Last updated: December 2, 2026</p>
 
-    <p>This Privacy Policy covers apps developed and published by Francesco Lo Franco under <strong>Lofranco Labs</strong>, including <em>Drift</em> (<code>dev.lofrancolabs.drift</code>), <em>Ogma</em> (<code>dev.lofrancolabs.gymtracker</code>), <em>WordForge</em> (<code>dev.lofrancolabs.wordforge</code>), and <em>Piano Piano</em> (<code>dev.lofrancolabs.pianopiano</code>).</p>
+    <p>This Privacy Policy covers apps developed and published by Francesco Lo Franco under <strong>Lofranco Labs</strong>, including <em>Drift</em> (<code>dev.lofrancolabs.drift</code>), <em>Ogma</em> (<code>dev.lofrancolabs.gymtracker</code>), <em>WordForge</em> (<code>dev.lofrancolabs.wordforge</code>), <em>Piano Piano</em> (<code>dev.lofrancolabs.pianopiano</code>), and <em>Oxtopus</em> (<code>dev.lofrancolabs.oxtopus</code>).</p>
 
     <h2>Data Collection & Analytics</h2>
-    <p>Our apps are designed with an offline-first philosophy. We do <strong>not</strong> collect, transmit, sell, or share your personal data. We do not use third-party tracking, advertising SDKs, or analytics services.</p>
+    <p>Our apps are designed with an offline-first philosophy. We do <strong>not</strong> sell your personal data, and we do not use third-party advertising SDKs, behavioral tracking, or analytics services.</p>
 
     <h2>Local Storage</h2>
-    <p>All application data (such as Drift favourites and saved listening positions, workout sessions, vocabulary logs, quiz history, and personal preferences) is stored locally on your device. Android automatic cloud backups are disabled, meaning your data remains strictly on your device.</p>
+    <p>Application data (such as Drift favourites and saved listening positions, workout sessions, vocabulary logs, quiz history, and personal preferences) is stored locally on your device. Android automatic cloud backups are disabled across our apps.</p>
+
+    <h2>Oxtopus Shared Trip Sync, Photos &amp; Notifications</h2>
+    <p><em>Oxtopus</em> works offline-first with local SQLite storage and uses <strong>Google Firebase</strong> (Anonymous Authentication, Cloud Firestore, Cloud Storage, and Firebase Cloud Messaging) to sync shared trips and deliver real-time updates without requiring account creation or passwords.</p>
+    <ul>
+      <li><strong>What is stored in Firebase:</strong> an anonymous installation user ID (Firebase Auth UID), your chosen display name, shared trip details (trip names, expenses, split amounts, settlements), optional photos you upload (profile avatar, trip cover, expense receipts), your notification preferences, and your device's Firebase Cloud Messaging (FCM) push token.</li>
+      <li><strong>Optional email alerts:</strong> if you choose to enter an email address in your Oxtopus Profile, it is stored privately in your own user document and used solely by Oxtopus Cloud Functions to send trip activity emails (expenses, settlements, and member joins) via <strong>Resend</strong> (<code>notifications@lofrancolabs.dev</code>). Your email address is never shared with other trip members or third parties for marketing.</li>
+      <li><strong>Access &amp; encryption:</strong> data is encrypted in transit over HTTPS/TLS. Shared trip documents and trip photos are accessible only to participants who hold that trip's unique invite token.</li>
+      <li><strong>Controls &amp; deletion:</strong> you can disable push notifications or email alerts at any time in <em>Settings → Notifications</em>, clear your email in <em>Profile</em>, remove uploaded photos, delete expenses, or leave/delete trips (which removes the trip and its stored photos from Firebase when no members remain). You can also request deletion of your user data by emailing <a href="mailto:lofranco.francesco@gmail.com">lofranco.francesco@gmail.com</a>.</li>
+    </ul>
 
     <h2>Drift Listening Data</h2>
     <p>Drift is an offline sleep-story listening app. It stores your favourite stories and your last played story and playback position locally on your device so you can return to your saved place. This listening data is not sent to Lofranco Labs or shared with third parties. Drift has no accounts, advertising, analytics, or cloud sync, and does not offer Google Drive backup. Android cloud backups and device-to-device transfer of Drift's app data are disabled.</p>
