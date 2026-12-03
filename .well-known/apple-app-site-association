@@ -1,0 +1,26 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "V7R6272L85.dev.lofrancolabs.oxtopus"
+        ],
+        "components": [
+          {
+            "/": "/o",
+            "comment": "Oxtopus short invite links"
+          },
+          {
+            "/": "/o/*",
+            "comment": "Oxtopus short invite links"
+          },
+          {
+            "/": "/oxtopus/join*",
+            "comment": "Oxtopus legacy invite links"
+          }
+        ]
+      }
+    ]
+  }
+}
