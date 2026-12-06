@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Join Trip — Oxtopus</title>
-  <meta name="description" content="Open your Oxtopus trip invite or install Oxtopus from Google Play to join automatically.">
+  <meta name="description" content="Open your Oxtopus trip invite or install Oxtopus to join right away.">
   <style>
     :root {
       color-scheme: dark;
@@ -57,14 +57,6 @@
       font-size: 1.15rem;
       letter-spacing: -0.02em;
     }
-    .eyebrow {
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--mint-accent);
-      margin: 0 0 6px;
-    }
     h1 {
       font-size: 1.6rem;
       line-height: 1.25;
@@ -83,10 +75,62 @@
       padding: 16px;
       margin-bottom: 22px;
     }
+    .trip-cover-wrap {
+      margin-bottom: 14px;
+    }
+    .trip-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      border-radius: 12px;
+    }
     .trip-meta {
       margin: 0;
       font-size: 0.92rem;
+      font-weight: 600;
       color: #D7F5EA;
+    }
+    .trip-members-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--mint-border);
+    }
+    .trip-members-label {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.85rem;
+      color: #EBF7F2;
+      max-width: 100%;
+    }
+    .member-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .member-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
     .btn {
       display: block;
@@ -103,12 +147,6 @@
     .btn-primary {
       background: var(--mint-accent);
       color: #082018;
-      margin-bottom: 10px;
-    }
-    .btn-secondary {
-      background: transparent;
-      color: var(--ink);
-      border: 1px solid var(--card-border);
     }
     .helper {
       margin: 18px 0 0;
@@ -135,23 +173,26 @@
       <span class="brand-name">Oxtopus</span>
     </div>
 
-    <p class="eyebrow">No login required</p>
     <h1 id="headline">Join this trip on Oxtopus</h1>
-    <p id="subtitle" class="subtitle">Split shared trip expenses with friends — no sign-up or account needed.</p>
+    <p id="subtitle" class="subtitle">Tap below to install or open Oxtopus and join right away.</p>
 
     <div id="trip-box" class="trip-box hidden">
+      <div id="trip-cover-wrap" class="trip-cover-wrap hidden">
+        <img id="trip-cover" class="trip-cover" alt="" />
+      </div>
       <p id="trip-meta" class="trip-meta"></p>
+      <div id="trip-members-wrap" class="trip-members-wrap hidden">
+        <p class="trip-members-label">Already in the group</p>
+        <div id="member-chips" class="member-chips"></div>
+      </div>
     </div>
 
     <a id="open-btn" class="btn btn-primary" href="https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus">
       Open or Install Oxtopus
     </a>
-    <a id="play-btn" class="btn btn-secondary" href="https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus">
-      Install from Google Play
-    </a>
 
-    <p class="helper">
-      If Oxtopus isn't installed yet, installing from Google Play via the button above will open this trip automatically.
+    <p id="helper" class="helper">
+      Open this link on Android or iOS to install or open Oxtopus and join right away.
     </p>
   </main>
 
@@ -167,37 +208,177 @@
         }
       }
 
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
       const basePlayUrl = "https://play.google.com/store/apps/details?id=dev.lofrancolabs.oxtopus";
+      const appStoreUrl = "https://apps.apple.com/app/id6842456560";
+      const coverPhotoBaseUrl = "https://us-central1-oxtopus-app.cloudfunctions.net/tripCoverPhoto";
+
       const openBtn = document.getElementById("open-btn");
-      const playBtn = document.getElementById("play-btn");
       const headline = document.getElementById("headline");
       const subtitle = document.getElementById("subtitle");
+      const helper = document.getElementById("helper");
       const tripBox = document.getElementById("trip-box");
+      const tripCoverWrap = document.getElementById("trip-cover-wrap");
+      const tripCover = document.getElementById("trip-cover");
       const tripMeta = document.getElementById("trip-meta");
+      const tripMembersWrap = document.getElementById("trip-members-wrap");
+      const memberChips = document.getElementById("member-chips");
+
+      const MEMBER_COLORS = {
+        MINT: "#45D09E",
+        SAND: "#E7B96F",
+        LILAC: "#B197FC",
+        SKY: "#63B3ED",
+        CORAL: "#F6877E"
+      };
 
       if (!token) {
-        openBtn.textContent = "Get Oxtopus on Google Play";
-        playBtn.classList.add("hidden");
+        openBtn.href = isIOS ? appStoreUrl : basePlayUrl;
+        if (isAndroid) {
+          helper.textContent = "If Oxtopus isn't installed yet, tapping above will take you to Google Play.";
+        } else if (isIOS) {
+          helper.textContent = "If Oxtopus isn't installed yet, tapping above will take you to the App Store.";
+        }
         return;
       }
 
       const playStoreUrl = basePlayUrl + "&referrer=" + encodeURIComponent("d=" + token);
-      const intentUrl =
-        "intent://join?d=" + token +
-        "#Intent;scheme=oxtopus;package=dev.lofrancolabs.oxtopus;" +
-        "S.browser_fallback_url=" + encodeURIComponent(playStoreUrl) + ";end";
 
-      openBtn.href = intentUrl;
-      playBtn.href = playStoreUrl;
+      if (isAndroid) {
+        openBtn.href =
+          "intent://join?d=" + encodeURIComponent(token) +
+          "#Intent;scheme=oxtopus;package=dev.lofrancolabs.oxtopus;" +
+          "S.browser_fallback_url=" + encodeURIComponent(playStoreUrl) + ";end";
+        helper.textContent = "If Oxtopus isn't installed yet, tapping above will take you to Google Play and open this trip automatically.";
+      } else if (isIOS) {
+        const iosSchemeUrl = "oxtopus://join?d=" + encodeURIComponent(token);
+        openBtn.href = iosSchemeUrl;
+        helper.textContent = "If Oxtopus isn't installed yet, tapping above will take you to the App Store.";
+        openBtn.addEventListener("click", function (event) {
+          event.preventDefault();
+          let appOpened = false;
+          let fallbackTimer = null;
 
-      function showTripPreview(tripName, sharedByName, memberCount, currencyCode) {
+          function cleanup() {
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+            window.removeEventListener("pagehide", onPageHide);
+          }
+          function cancelFallback() {
+            appOpened = true;
+            if (fallbackTimer !== null) {
+              clearTimeout(fallbackTimer);
+              fallbackTimer = null;
+            }
+            cleanup();
+          }
+          function onVisibilityChange() {
+            if (document.hidden) cancelFallback();
+          }
+          function onPageHide() {
+            cancelFallback();
+          }
+
+          document.addEventListener("visibilitychange", onVisibilityChange);
+          window.addEventListener("pagehide", onPageHide);
+
+          fallbackTimer = setTimeout(function () {
+            cleanup();
+            if (!appOpened && !document.hidden) {
+              window.location.href = appStoreUrl;
+            }
+          }, 1500);
+
+          window.location.href = iosSchemeUrl;
+        });
+      } else {
+        openBtn.href = playStoreUrl;
+        helper.textContent = "Open this link on Android or iOS to install or open Oxtopus and join right away.";
+      }
+
+      function encodeBase64UrlNoPadding(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function formatUuid(bytes) {
+        const hex = [];
+        for (let i = 0; i < 16; i++) {
+          hex.push(bytes[i].toString(16).padStart(2, "0"));
+        }
+        return (
+          hex.slice(0, 4).join("") + "-" +
+          hex.slice(4, 6).join("") + "-" +
+          hex.slice(6, 8).join("") + "-" +
+          hex.slice(8, 10).join("") + "-" +
+          hex.slice(10, 16).join("")
+        );
+      }
+
+      function showTripPreview(shareToken, tripName, sharedByName, members, currencyCode) {
         if (!tripName) return;
+        const memberCount = Array.isArray(members) ? members.length : 0;
+
         headline.textContent = "Join \"" + tripName + "\" on Oxtopus";
         subtitle.textContent = sharedByName
-          ? "Invited by " + sharedByName + " · Tap below to open or install Oxtopus and join right away."
-          : "Tap below to open or install Oxtopus and join right away.";
+          ? "You have been invited by " + sharedByName + "! Tap below to install or open Oxtopus and join right away."
+          : "You have been invited to join this trip! Tap below to install or open Oxtopus and join right away.";
+
         tripBox.classList.remove("hidden");
         tripMeta.textContent = memberCount + (memberCount === 1 ? " person" : " people") + " · " + currencyCode;
+
+        if (shareToken) {
+          tripCover.onload = function () {
+            if (tripCover.naturalWidth > 0) {
+              tripCoverWrap.classList.remove("hidden");
+            }
+          };
+          tripCover.onerror = function () {
+            tripCoverWrap.classList.add("hidden");
+          };
+          tripCover.alt = tripName + " cover photo";
+          tripCover.src = coverPhotoBaseUrl + "?t=" + encodeURIComponent(shareToken);
+        }
+
+        if (memberCount > 0) {
+          memberChips.textContent = "";
+          const maxVisible = 8;
+          const visibleMembers = members.slice(0, maxVisible);
+          for (let i = 0; i < visibleMembers.length; i++) {
+            const member = visibleMembers[i];
+            if (!member || !member.name) continue;
+            const chip = document.createElement("span");
+            chip.className = "member-chip";
+
+            const dot = document.createElement("span");
+            dot.className = "member-dot";
+            dot.style.backgroundColor = MEMBER_COLORS[member.colorKey] || MEMBER_COLORS.MINT;
+
+            const nameEl = document.createElement("span");
+            nameEl.className = "member-chip-name";
+            nameEl.textContent = member.name;
+
+            chip.appendChild(dot);
+            chip.appendChild(nameEl);
+            memberChips.appendChild(chip);
+          }
+
+          if (memberCount > maxVisible) {
+            const moreChip = document.createElement("span");
+            moreChip.className = "member-chip";
+            moreChip.textContent = "+" + (memberCount - maxVisible) + " more";
+            memberChips.appendChild(moreChip);
+          }
+
+          if (memberChips.childElementCount > 0) {
+            tripMembersWrap.classList.remove("hidden");
+          }
+        }
       }
 
       try {
@@ -235,6 +416,22 @@
             pos += len;
             return s;
           }
+          function readCompactId(mode, compactLen) {
+            if (mode === 0) {
+              const slice = v3Bytes.subarray(pos, pos + compactLen);
+              pos += compactLen;
+              return encodeBase64UrlNoPadding(slice);
+            }
+            if (mode === 1) {
+              const slice = v3Bytes.subarray(pos, pos + 16);
+              pos += 16;
+              return formatUuid(slice);
+            }
+            if (mode === 2) {
+              return readUtf();
+            }
+            throw new Error("invalid compact id mode");
+          }
           function skipId(mode, compactLen) {
             if (mode === 0) pos += compactLen;
             else if (mode === 1) pos += 16;
@@ -242,13 +439,14 @@
           }
 
           const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY"];
+          const COLORS = ["MINT", "SAND", "LILAC", "SKY", "CORAL"];
           const flags = v3Bytes[pos++];
           const currencyIdx = flags & 0x07;
           const isDefaultStyle = ((flags >> 4) & 1) === 1;
           const sharedByIsFirst = ((flags >> 5) & 1) === 1;
           const shareTokenMode = (flags >> 6) & 0x03;
 
-          skipId(shareTokenMode, 10);
+          const shareToken = readCompactId(shareTokenMode, 10);
           const tripName = readUtf();
           const currencyCode = currencyIdx === 7 ? readUtf() : (CURRENCIES[currencyIdx] || "EUR");
           if (!isDefaultStyle) {
@@ -256,21 +454,22 @@
             readUtf();
           }
           const memberCount = readVarUInt();
-          const memberNames = [];
+          const members = [];
           for (let i = 0; i < memberCount; i++) {
             const mh = v3Bytes[pos++];
             const syncMode = mh & 0x03;
             const colorIdx = (mh >> 2) & 0x07;
             skipId(syncMode, 8);
-            if (colorIdx === 7) readUtf();
-            memberNames.push(readUtf());
+            const colorKey = colorIdx === 7 ? readUtf() : (COLORS[colorIdx] || "MINT");
+            const name = readUtf();
+            members.push({ name: name, colorKey: colorKey });
           }
-          let sharedByName = memberNames[0] || "";
+          let sharedByName = members[0] ? members[0].name : "";
           if (!sharedByIsFirst) {
             const idx = readVarUInt();
-            sharedByName = idx < memberCount ? (memberNames[idx] || "") : readUtf();
+            sharedByName = idx < memberCount ? (members[idx] ? members[idx].name : "") : readUtf();
           }
-          showTripPreview(tripName, sharedByName, memberCount, currencyCode);
+          showTripPreview(shareToken, tripName, sharedByName, members, currencyCode);
         } else {
           if (typeof DecompressionStream === "undefined") return;
           const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
@@ -290,14 +489,22 @@
             offset += len;
             return str;
           }
-          readUTF();
+          const shareToken = readUTF();
           const tripName = readUTF();
           readUTF();
           readUTF();
           const currencyCode = readUTF();
           const sharedByName = readUTF();
           const memberCount = view.getInt32(offset, false);
-          showTripPreview(tripName, sharedByName, memberCount, currencyCode);
+          offset += 4;
+          const members = [];
+          for (let i = 0; i < memberCount; i++) {
+            readUTF();
+            const name = readUTF();
+            const colorKey = readUTF();
+            members.push({ name: name, colorKey: colorKey });
+          }
+          showTripPreview(shareToken, tripName, sharedByName, members, currencyCode);
         }
       } catch (_) {
         // Fallback to generic invite copy if browser cannot decode payload
